@@ -1,6 +1,6 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Rigidbody2D), typeof(EnemyMover), typeof(Animator))]
+[RequireComponent(typeof(Rigidbody2D), typeof(EnemyMover), typeof(EnemyAnimation))]
 [RequireComponent(typeof(CharacterDirection), typeof(CapsuleCollider2D))]
 public class Enemy : MonoBehaviour
 {
@@ -10,7 +10,7 @@ public class Enemy : MonoBehaviour
     private Rigidbody2D _rigidbody;
     private EnemyMover _mover;
     private CharacterDirection _direction;
-    private Animator _animator;
+    private EnemyAnimation _animation;
 
     private Vector2 _spawnPosition;
     private Vector2 _patrolPosition;
@@ -22,7 +22,7 @@ public class Enemy : MonoBehaviour
     {
         _rigidbody = GetComponent<Rigidbody2D>();
         _mover = GetComponent<EnemyMover>();
-        _animator = GetComponent<Animator>();
+        _animation = GetComponent<EnemyAnimation>();
         _direction = GetComponent<CharacterDirection>();
 
         _rigidbody.constraints = RigidbodyConstraints2D.FreezeRotation;
@@ -69,6 +69,6 @@ public class Enemy : MonoBehaviour
     {
         transform.position = Vector2.zero;
         _rigidbody.linearVelocity = Vector2.zero;
-        _animator.enabled = false;
+        _animation.enabled = false;
     }
 }

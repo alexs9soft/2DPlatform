@@ -1,6 +1,6 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Rigidbody2D), typeof(Animator), typeof(Collider2D))]
+[RequireComponent(typeof(Rigidbody2D), typeof(PlayerAnimation), typeof(Collider2D))]
 public class PlayerJumper : MonoBehaviour
 {
     [SerializeField] private float _jumpForce = 10f;
@@ -9,10 +9,8 @@ public class PlayerJumper : MonoBehaviour
     [SerializeField] private float _groundCheckOffset = 0.05f;
     [SerializeField] private LayerMask _groundLayer;
 
-    private static readonly int IsGroundedHash = Animator.StringToHash("IsGrounded");
-
     private Rigidbody2D _rigidboby;
-    private Animator _animator;
+    private PlayerAnimation _animation;
     private Collider2D _collider;
 
     private bool _isGrounded;
@@ -20,7 +18,7 @@ public class PlayerJumper : MonoBehaviour
     private void Awake()
     {
         _rigidboby = GetComponent<Rigidbody2D>();
-        _animator = GetComponent<Animator>();
+        _animation = GetComponent<PlayerAnimation>();
         _collider = GetComponent<Collider2D>();
     }
 
@@ -41,7 +39,7 @@ public class PlayerJumper : MonoBehaviour
 
     private void UpdateAnimator()
     {
-        _animator.SetBool(IsGroundedHash, _isGrounded);
+        _animation.SetGrounded(_isGrounded);
     }
 
     public void Jump()
@@ -50,6 +48,8 @@ public class PlayerJumper : MonoBehaviour
         {
             _rigidboby.linearVelocity = new Vector2(_rigidboby.linearVelocity.x, _jumpForce);
             _isGrounded = false;
+
+            _animation.TriggerJump();
         }
     }
 

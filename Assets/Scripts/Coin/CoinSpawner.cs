@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
 
+
 public class CoinSpawner : MonoBehaviour
 {
     [SerializeField] private List<Transform> _spawnPoints;
@@ -12,6 +13,8 @@ public class CoinSpawner : MonoBehaviour
 
     [SerializeField] private int _poolMaxSize;
     [SerializeField] private int _poolCapacity;
+
+    [SerializeField] private PlayerCollision _collision;
 
     private Dictionary<Transform, Coin> _activeCoins = new Dictionary<Transform, Coin>();
     private ObjectPool<Coin> _pool;
@@ -37,12 +40,12 @@ public class CoinSpawner : MonoBehaviour
 
     private void OnEnable()
     {
-        PlayerCollision.CollisionCoin += ReturnToPool;
+        _collision.CollisionCoin += ReturnToPool;
     }
 
     private void OnDisable()
     {
-        PlayerCollision.CollisionCoin -= ReturnToPool;
+        _collision.CollisionCoin -= ReturnToPool;
     }
 
     private Coin Create()

@@ -1,19 +1,19 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Rigidbody2D), typeof(InputReader), typeof(Animator))]
+[RequireComponent(typeof(Rigidbody2D), typeof(InputReader), typeof(PlayerAnimation))]
 public class PlayerMover : MonoBehaviour
 {
     [SerializeField] private float _moveSpeed = 5f;
 
     private InputReader _inputReader;
     private Rigidbody2D _rigidbody;
-    private Animator _animator;
+    private PlayerAnimation _animation;
 
     private void Awake()
     {
         _rigidbody = GetComponent<Rigidbody2D>();
         _inputReader = GetComponent<InputReader>();
-        _animator = GetComponent<Animator>();
+        _animation = GetComponent<PlayerAnimation>();
 
         _rigidbody.constraints = RigidbodyConstraints2D.FreezeRotation;
     }
@@ -32,6 +32,6 @@ public class PlayerMover : MonoBehaviour
     {
         _rigidbody.linearVelocity = new Vector2(direction * _moveSpeed, _rigidbody.linearVelocity.y);
 
-        _animator.SetFloat("Speed", Mathf.Abs(direction));
+        _animation.SetSpeed(Mathf.Abs(direction));
     }
 }

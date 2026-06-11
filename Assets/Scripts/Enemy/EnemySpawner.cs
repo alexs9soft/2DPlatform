@@ -12,6 +12,8 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField] private int _poolMaxSize;
     [SerializeField] private int _poolCapacity;
 
+    [SerializeField] private PlayerCollision _collision;
+
     private ObjectPool<Enemy> _pool;
 
     private void Awake()
@@ -34,12 +36,12 @@ public class EnemySpawner : MonoBehaviour
 
     private void OnEnable()
     {
-        PlayerCollision.CollisionEnemy += ReturnToPool;
+        _collision.CollisionEnemy += ReturnToPool;
     }
 
     private void OnDisable()
     {
-        PlayerCollision.CollisionEnemy -= ReturnToPool;
+        _collision.CollisionEnemy -= ReturnToPool;
     }
 
     private Enemy Create()

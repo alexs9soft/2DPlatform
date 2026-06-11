@@ -3,8 +3,8 @@ using UnityEngine;
 
 public class PlayerCollision : MonoBehaviour
 {
-    public static event Action<GameObject> CollisionCoin;
-    public static event Action<GameObject> CollisionEnemy;
+    public event Action<GameObject> CollisionCoin;
+    public event Action<GameObject> CollisionEnemy;
 
     private void OnCollisionEnter2D(Collision2D collision)
     {

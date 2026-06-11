@@ -14,11 +14,11 @@ public class CharacterDirection : MonoBehaviour
         if (isRight != _isRightDirection)
         {
             _isRightDirection = isRight;
-            Rotation();
+            UpdataRotation();
         }
     }
 
-    private void Rotation()
+    private void UpdataRotation()
     {
         float right = 0f;
         float left = 180f;

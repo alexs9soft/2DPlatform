@@ -3,6 +3,9 @@ using UnityEngine;
 
 public class InputReader : MonoBehaviour
 {
+    private const string _commandMove = "Horizontal";
+    private const string _commandJump = "Jump";
+
     private float _direction;
 
     public event Action<float> Move;
@@ -10,14 +13,11 @@ public class InputReader : MonoBehaviour
 
     private void Update()
     {
-        const string CommandMove = "Horizontal";
-        const string CommandJump = "Jump";
-
-        _direction = Input.GetAxis(CommandMove);
+        _direction = Input.GetAxis(_commandMove);
 
         Move?.Invoke(_direction);
 
-        if (Input.GetButtonDown(CommandJump))
+        if (Input.GetButtonDown(_commandJump))
             Jump?.Invoke();
     }
 }
