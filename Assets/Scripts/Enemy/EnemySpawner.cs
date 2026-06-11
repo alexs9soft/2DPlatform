@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Pool;
 
-public class SpawnEnemyPoint : MonoBehaviour
+public class EnemySpawner : MonoBehaviour
 {
     [SerializeField] private Transform _spawnPoints;
     [SerializeField] private Enemy _prefab;
@@ -32,11 +32,30 @@ public class SpawnEnemyPoint : MonoBehaviour
         SpawnEnemy(_spawnPoints.position);
     }
 
+    private void OnEnable()
+    {
+        PlayerCollision.CollisionEnemy += ReturnToPool;
+    }
+
+    private void OnDisable()
+    {
+        PlayerCollision.CollisionEnemy -= ReturnToPool;
+    }
+
     private Enemy Create()
     {
-        Enemy enemy = Instantiate(_prefab);
+        return Instantiate(_prefab);
+    }
 
-        return enemy;
+    private void ReturnToPool(GameObject coinObject)
+    {
+        if (coinObject.TryGetComponent<Enemy>(out var enemy))
+        {
+            enemy.gameObject.SetActive(false);
+            enemy.SetDefaultSettings();
+
+            _pool.Release(enemy);
+        }
     }
 
     private void SpawnEnemy(Vector2 position)

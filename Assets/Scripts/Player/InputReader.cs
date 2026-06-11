@@ -10,11 +10,14 @@ public class InputReader : MonoBehaviour
 
     private void Update()
     {
-        _direction = Input.GetAxis("Horizontal");
+        const string CommandMove = "Horizontal";
+        const string CommandJump = "Jump";
+
+        _direction = Input.GetAxis(CommandMove);
 
         Move?.Invoke(_direction);
 
-        if (Input.GetButtonDown("Jump"))
+        if (Input.GetButtonDown(CommandJump))
             Jump?.Invoke();
     }
 }

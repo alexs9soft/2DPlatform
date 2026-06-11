@@ -14,14 +14,13 @@ public class CoinSpawner : MonoBehaviour
     [SerializeField] private int _poolCapacity;
 
     private Dictionary<Transform, Coin> _activeCoins = new Dictionary<Transform, Coin>();
-
     private ObjectPool<Coin> _pool;
 
     private void Awake()
     {
         _pool = new ObjectPool<Coin>(
             createFunc: Create,
-            actionOnGet: (obj) => OnGet(obj),
+            actionOnGet: (obj) => Get(obj),
             actionOnRelease: (obj) => obj.gameObject.SetActive(false),
             actionOnDestroy: (obj) => Destroy(obj.gameObject),
             collectionCheck: true,
@@ -32,16 +31,23 @@ public class CoinSpawner : MonoBehaviour
 
     private void Start()
     {
-        for (int i = 0; i < _spawnPoints.Count; i++)
-        {
-            SpawnCoin(_spawnPoints[i].position);
-        }
+        foreach (Transform point in _spawnPoints)
+            SpawnCoin(point.position);
+    }
+
+    private void OnEnable()
+    {
+        PlayerCollision.CollisionCoin += ReturnToPool;
+    }
+
+    private void OnDisable()
+    {
+        PlayerCollision.CollisionCoin -= ReturnToPool;
     }
 
     private Coin Create()
     {
-        Coin coin = Instantiate(_prefab);
-        return coin;
+        return Instantiate(_prefab);
     }
 
     private void SpawnCoin(Vector2 position)
@@ -49,50 +55,30 @@ public class CoinSpawner : MonoBehaviour
         Coin coin = _pool.Get();
         coin.transform.position = position;
 
-        Transform point = _spawnPoints.Find(p => (Vector2)p.position == position);
-
-        if (point != null)
-            _activeCoins[point] = coin;
+        _activeCoins[coin.transform] = coin;
     }
 
-    private void OnGet(Coin coin)
+    private void Get(Coin coin)
     {
-        coin.Initialize(transform.position);
+        coin.Initialize(coin.transform.position);
         coin.gameObject.SetActive(true);
-
-        coin.DestroyCoin += OnRelease;
     }
 
-    private void OnRelease(Coin coin)
+    private void ReturnToPool(GameObject coinObject)
     {
-        coin.gameObject.SetActive(false);
-        coin.SetDefaultSettings();
-
-        Transform point = null;
-
-        foreach (var active in _activeCoins)
+        if (coinObject.TryGetComponent<Coin>(out var coin))
         {
-            if (active.Value == coin)
-            {
-                point = active.Key;
-                break;
-            }
+            if (coin.gameObject.activeSelf == false) 
+                return;
+
+            coin.gameObject.SetActive(false);
+            coin.SetDefaultSettings();
+
+            _activeCoins.Remove(coin.transform);
+            StartCoroutine(SpawnTimer(coin.transform));
+
+            _pool.Release(coin);
         }
-
-        if (point != null)
-        {
-            _activeCoins.Remove(point);
-            StartCoroutine(SpawnTimer(point));
-        }
-
-        ReturnToPool(coin);
-    }
-
-    private void ReturnToPool(Coin coin)
-    {
-        _pool.Release(coin);
-
-        coin.DestroyCoin -= OnRelease;
     }
 
     private IEnumerator SpawnTimer(Transform point)

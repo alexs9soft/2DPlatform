@@ -15,14 +15,15 @@ public class CameraFollow : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (_player == null) return;
+        if (_player == null)
+            return;
 
         Vector3 cameraPosition = transform.position;
         Vector3 playerPosition = _player.position;
 
         playerPosition.z = cameraPosition.z;
 
-        if (Vector3.Distance(cameraPosition, playerPosition) > _deadZoneRadius)
+        if (cameraPosition.IsEnoughClose(playerPosition, _deadZoneRadius) == false)
         {
             Vector3 direction = (playerPosition - cameraPosition).normalized;
             _targetPosition = playerPosition - direction * _deadZoneRadius;

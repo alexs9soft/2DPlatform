@@ -1,43 +1,57 @@
-using System;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D), typeof(EnemyMover), typeof(Animator))]
+[RequireComponent(typeof(CharacterDirection), typeof(CapsuleCollider2D))]
 public class Enemy : MonoBehaviour
 {
     [SerializeField] private float _speed;
+    [SerializeField] private float _distance = 0.1f;
 
     private Rigidbody2D _rigidbody;
     private EnemyMover _mover;
+    private CharacterDirection _direction;
     private Animator _animator;
 
     private Vector2 _spawnPosition;
     private Vector2 _patrolPosition;
-    private Vector2 _currentDirection;
+    private Vector3 _currentTarget;
+
+    private bool _isMovingPatrol = true;
 
     private void Awake()
     {
         _rigidbody = GetComponent<Rigidbody2D>();
         _mover = GetComponent<EnemyMover>();
         _animator = GetComponent<Animator>();
+        _direction = GetComponent<CharacterDirection>();
+
+        _rigidbody.constraints = RigidbodyConstraints2D.FreezeRotation;
     }
 
     private void Update()
     {
-        _mover.Move(_currentDirection, _speed);
+        _mover.Move(_currentTarget, _speed);
+        Patrol();
     }
 
-    private void OnTriggerEnter2D(Collider2D collision)
+    private void Patrol()
     {
-        if (collision.TryGetComponent(out PatrolPiont _))
+        Vector3 toTarget = _currentTarget - transform.position;
+
+        if (toTarget.IsEnoughClose(Vector3.zero, _distance))
         {
-            _currentDirection = _spawnPosition;
-            _mover.FaceTarget(_currentDirection);
+            SwitchTarget();
         }
-        else if (collision.TryGetComponent(out SpawnEnemyPoint _))
-        {
-            _currentDirection = _patrolPosition;
-            _mover.FaceTarget(_currentDirection);
-        }
+
+        Vector2 direction = toTarget.normalized;
+        _direction.SetDirection(direction);
+
+    }
+
+    private void SwitchTarget()
+    {
+        _isMovingPatrol = !_isMovingPatrol;
+        _currentTarget = _isMovingPatrol ? _patrolPosition : _spawnPosition;
     }
 
     public void Initialize(Vector2 position, Vector2 targetPosition)
@@ -46,8 +60,9 @@ public class Enemy : MonoBehaviour
         _patrolPosition = targetPosition;
         transform.position = position;
 
-        _currentDirection = targetPosition;
-        _mover.FaceTarget(_currentDirection);
+        _currentTarget = targetPosition;
+        Vector2 initialDirection = (targetPosition - position).normalized;
+        _direction.SetDirection(initialDirection);
     }
 
     public void SetDefaultSettings()
