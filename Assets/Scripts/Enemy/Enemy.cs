@@ -48,7 +48,6 @@ public class Enemy : MonoBehaviour
 
         Vector2 direction = toTarget.normalized;
         _direction.SetDirection(direction);
-
     }
 
     private void SwitchTarget()
