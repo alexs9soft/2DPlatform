@@ -12,8 +12,6 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField] private int _poolMaxSize;
     [SerializeField] private int _poolCapacity;
 
-    [SerializeField] private PlayerCollision _collision;
-
     private ObjectPool<Enemy> _pool;
 
     private void Awake()
@@ -34,30 +32,18 @@ public class EnemySpawner : MonoBehaviour
         SpawnEnemy(_spawnPoints.position);
     }
 
-    private void OnEnable()
-    {
-        _collision.CollisionEnemy += ReturnToPool;
-    }
-
-    private void OnDisable()
-    {
-        _collision.CollisionEnemy -= ReturnToPool;
-    }
-
     private Enemy Create()
     {
         return Instantiate(_prefab);
     }
 
-    private void ReturnToPool(GameObject coinObject)
+    private void ReturnToPool(Enemy enemy)
     {
-        if (coinObject.TryGetComponent<Enemy>(out var enemy))
-        {
-            enemy.gameObject.SetActive(false);
-            enemy.SetDefaultSettings();
+        enemy.gameObject.SetActive(false);
+        enemy.SetDefaultSettings();
 
-            _pool.Release(enemy);
-        }
+        enemy.Dead -= ReturnToPool;
+        _pool.Release(enemy);
     }
 
     private void SpawnEnemy(Vector2 position)
@@ -71,5 +57,7 @@ public class EnemySpawner : MonoBehaviour
     {
         enemy.Initialize(transform.position, _targetPositon.position);
         enemy.gameObject.SetActive(true);
+
+        enemy.Dead += ReturnToPool;
     }
 }

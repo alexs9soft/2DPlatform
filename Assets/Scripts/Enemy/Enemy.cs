@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D), typeof(EnemyMover), typeof(EnemyAnimation))]
@@ -17,6 +18,8 @@ public class Enemy : MonoBehaviour
     private Vector3 _currentTarget;
 
     private bool _isMovingPatrol = true;
+
+    public event Action<Enemy> Dead;
 
     private void Awake()
     {
@@ -52,6 +55,11 @@ public class Enemy : MonoBehaviour
     {
         _isMovingPatrol = !_isMovingPatrol;
         _currentTarget = _isMovingPatrol ? _patrolPosition : _spawnPosition;
+    }
+
+    public void Destroy()
+    {
+        Dead?.Invoke(this);
     }
 
     public void Initialize(Vector2 position, Vector2 targetPosition)

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Drawing;
 using UnityEngine;
 using UnityEngine.Pool;
 
@@ -14,9 +15,8 @@ public class CoinSpawner : MonoBehaviour
     [SerializeField] private int _poolMaxSize;
     [SerializeField] private int _poolCapacity;
 
-    [SerializeField] private PlayerCollision _collision;
-
     private Dictionary<Transform, Coin> _activeCoins = new Dictionary<Transform, Coin>();
+    private Dictionary<Transform, Coroutine> _spawnCoroutines = new Dictionary<Transform, Coroutine>();
     private ObjectPool<Coin> _pool;
 
     private void Awake()
@@ -35,17 +35,7 @@ public class CoinSpawner : MonoBehaviour
     private void Start()
     {
         foreach (Transform point in _spawnPoints)
-            SpawnCoin(point.position);
-    }
-
-    private void OnEnable()
-    {
-        _collision.CollisionCoin += ReturnToPool;
-    }
-
-    private void OnDisable()
-    {
-        _collision.CollisionCoin -= ReturnToPool;
+            SpawnCoin(point);
     }
 
     private Coin Create()
@@ -53,47 +43,59 @@ public class CoinSpawner : MonoBehaviour
         return Instantiate(_prefab);
     }
 
-    private void SpawnCoin(Vector2 position)
+    private void SpawnCoin(Transform point)
     {
         Coin coin = _pool.Get();
-        coin.transform.position = position;
+        coin.transform.position = point.position;
 
-        _activeCoins[coin.transform] = coin;
+        _activeCoins[point] = coin;
     }
 
     private void Get(Coin coin)
     {
         coin.Initialize(coin.transform.position);
         coin.gameObject.SetActive(true);
+
+        coin.Collected += ReturnToPool;
     }
 
-    private void ReturnToPool(GameObject coinObject)
+    private void ReturnToPool(Coin coin)
     {
-        if (coinObject.TryGetComponent<Coin>(out var coin))
+        if (coin.gameObject.activeSelf == false)
+            return;
+
+        coin.gameObject.SetActive(false);
+        _activeCoins.Remove(coin.transform);
+
+        InspectCoinCoroutines(coin.transform);
+
+        coin.Collected -= ReturnToPool;
+
+        coin.SetDefaultSettings();
+        _pool.Release(coin);
+    }
+
+    private void InspectCoinCoroutines(Transform point)
+    {
+        if (_spawnCoroutines.TryGetValue(point, out Coroutine oldCoroutine))
         {
-            if (coin.gameObject.activeSelf == false) 
-                return;
-
-            coin.gameObject.SetActive(false);
-            coin.SetDefaultSettings();
-
-            _activeCoins.Remove(coin.transform);
-            StartCoroutine(SpawnTimer(coin.transform));
-
-            _pool.Release(coin);
+            StopCoroutine(oldCoroutine);
+            _spawnCoroutines.Remove(point);
         }
+
+        Coroutine coroutine = StartCoroutine(SpawnTimer(point));
+        _spawnCoroutines[point] = coroutine;
     }
 
     private IEnumerator SpawnTimer(Transform point)
     {
         var wait = new WaitForSeconds(_spawnInterval);
 
-        while (enabled)
-        {
-            yield return wait;
+        yield return wait;
+        
+        if (!_activeCoins.ContainsKey(point))
+            SpawnCoin(point);
 
-            if (!_activeCoins.ContainsKey(point))
-                SpawnCoin(point.position);
-        }
+        _spawnCoroutines.Remove(point);
     }
 }

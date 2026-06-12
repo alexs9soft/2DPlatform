@@ -3,9 +3,6 @@ using UnityEngine;
 
 public class PlayerCollision : MonoBehaviour
 {
-    public event Action<GameObject> CollisionCoin;
-    public event Action<GameObject> CollisionEnemy;
-
     private void OnCollisionEnter2D(Collision2D collision)
     {
         ActiveCollision(collision.gameObject);
@@ -18,10 +15,10 @@ public class PlayerCollision : MonoBehaviour
             switch (collisionType.Type)
             {
                 case CollisionType.Coin:
-                    CollisionCoin?.Invoke(anyObject);
+                    anyObject.GetComponent<Coin>().Collect();
                     break;
                 case CollisionType.Enemy:
-                    CollisionEnemy?.Invoke(anyObject);
+                    anyObject.GetComponent<Enemy>().Destroy();
                     break;
                 default:
                     break;
